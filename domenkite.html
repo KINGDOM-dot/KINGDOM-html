@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aplikasi KINGDOM</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+        :root {
+            --bg-app: #070b14;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --card-glass: rgba(30, 41, 59, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --safe-area-bottom: 50px;
+        }
+
+        [data-theme="light"] {
+            --bg-app: #f1f5f9;
+            --accent: #2563eb;
+            --accent-glow: rgba(37, 99, 235, 0.2);
+            --card-glass: rgba(255, 255, 255, 0.9);
+            --border-glass: rgba(0, 0, 0, 0.05);
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* --- EFEK MENYALA BACKGROUND --- */
+        body::before {
+            content: "";
+            position: absolute;
+            top: -10%; left: -10%;
+            width: 40%; height: 40%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(50px);
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-app);
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .status-bar {
+            height: 44px;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            z-index: 10;
+        }
+
+        #intro {
+            position: absolute; inset: 0;
+            background: #000;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: 0.8s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+
+        .logo-circle {
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 30px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px; margin-bottom: 20px;
+            box-shadow: 0 0 30px var(--accent-glow);
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 20px var(--accent-glow); }
+            50% { box-shadow: 0 0 40px var(--accent-glow); }
+            100% { box-shadow: 0 0 20px var(--accent-glow); }
+        }
+
+        .btn-start {
+            margin-top: 40px; padding: 16px 45px;
+            background: white; color: black;
+            border: none; border-radius: 20px;
+            font-weight: 800; cursor: pointer;
+            letter-spacing: 1px; transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(255,255,255,0.2);
+        }
+
+        #loading-container {
+            display: none;
+            width: 200px;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .loader-track {
+            width: 100%; height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px; overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .loader-bar {
+            width: 0%; height: 100%;
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            transition: 0.1s linear;
+        }
+
+        header {
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 { 
+            font-size: 22px; 
+            font-weight: 800;
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .main-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 20px 160px;
+            scrollbar-width: none;
+        }
+        .main-scroll::-webkit-scrollbar { display: none; }
+
+        .app-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--border-glass);
+            border-radius: 28px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .app-card:active {
+            transform: scale(0.98);
+        }
+
+        .card-label {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            display: block;
+            text-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        input, select {
+            width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass);
+            padding: 16px; border-radius: 16px; color: white; margin-bottom: 12px; font-size: 15px; outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        [data-theme="light"] input, [data-theme="light"] select {
+            background: #f8fafc; color: #0f172a;
+        }
+
+        .btn-primary {
+            width: 100%; padding: 16px; background: var(--accent); color: white;
+            border: none; border-radius: 16px; font-weight: 700; font-size: 15px; cursor: pointer;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            transition: 0.3s;
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px var(--accent-glow);
+        }
+
+        .res-display {
+            text-align: center; font-size: 42px; font-weight: 800; margin-top: 15px; color: var(--text-primary);
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .nav-container {
+            position: absolute;
+            bottom: 80px;
+            left: 20px; right: 20px;
+            height: 75px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 28px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+        }
+
+        [data-theme="light"] .nav-container {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--text-secondary);
+            font-size: 10px; font-weight: 700;
+            transition: 0.3s; cursor: pointer;
+        }
+
+        .nav-item.active { 
+            color: var(--accent); 
+            filter: drop-shadow(0 0 8px var(--accent-glow));
+        }
+        
+        .nav-item i { font-size: 22px; margin-bottom: 4px; }
+
+        .hidden { display: none; }
+        /* --- EFEK MENYALA SAMPING (SIDE GLOW) --- */
+/* Muncul hanya saat data-theme="dark" */
+[data-theme="dark"] body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Membuat gradasi cahaya di sisi kiri dan kanan */
+    background: 
+        radial-gradient(circle at 0% 50%, var(--accent-glow) 0%, transparent 40%),
+        radial-gradient(circle at 100% 50%, var(--accent-glow) 0%, transparent 40%);
+    z-index: -1;
+    pointer-events: none; /* Agar tidak menghalangi klik */
+    opacity: 0.6;
+    animation: side-pulse 4s ease-in-out infinite alternate;
+}
+
+/* Animasi pendaran cahaya agar terasa lebih hidup */
+@keyframes side-pulse {
+    from { opacity: 0.4; transform: scale(1); }
+    to { opacity: 0.8; transform: scale(1.05); }
+}
+
+/* Penyesuaian agar shell tetap terlihat solid di tengah pendaran */
+[data-theme="dark"] .app-shell {
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.8), 0 0 30px var(--accent-glow);
+
+    </style>
+</head>
+<body data-theme="dark">
+
+    <div class="app-shell">
+        <div class="status-bar">
+            <span></span>
+            <div style="display: flex; gap: 5px;"> </div>
+        </div>
+
+        <div id="intro">
+            <div class="logo-circle">R</div>
+            <div style="color: white; letter-spacing: 5px; font-weight: 800; text-shadow: 0 0 15px rgba(255,255,255,0.3);">RUANGIFY</div>
+            <p id="intro-subtitle" style="color: #64748b; margin-top: 10px;">Versi 2.0</p>
+            
+            <button class="btn-start" id="start-btn" onclick="startApp()">MULAI SEKARANG</button>
+
+            <div id="loading-container">
+                <div class="loader-track">
+                    <div class="loader-bar" id="progress-bar"></div>
+                </div>
+                <p class="load-text" id="load-status">0% Memuat...</p>
+            </div>
+        </div>
+
+        <header>
+            <h1>TUGAS TIK🚀</h1>
+            <div onclick="toggleTheme()" style="font-size: 20px; cursor: pointer; filter: drop-shadow(0 0 5px orange);">🌓</div>
+        </header>
+
+        <div class="main-scroll">
+            <div id="p-sains">
+                <div class="app-card">
+                    <span class="card-label">Alat Sains</span>
+                    <h2 style="margin-bottom: 15px;">🌡️ Konversi Suhu</h2>
+                    <select id="s-opt">
+                        <option value="F">Celsius ke Fahrenheit</option>
+                        <option value="K">Celsius ke Kelvin</option>
+                        <option value="R">Celsius ke Reamur</option>
+                    </select>
+                    <input type="number" id="s-val" placeholder="Masukkan angka Celsius" inputmode="decimal">
+                    <button class="btn-primary" onclick="calcSuhu()">Konversikan</button>
+                    <div class="res-display" id="res-s">0</div>
+                </div>
+
+                <div class="app-card">
+                    <span class="card-label">Statistika</span>
+                    <h2 style="margin-bottom: 15px;">📊 Rata-rata (Mean)</h2>
+                    <input type="text" id="m-val" placeholder="Contoh: 80, 90, 85">
+                    <button class="btn-primary" onclick="calcMean()">Analisis Data</button>
+                    <div class="res-display" id="res-m" style="font-size: 24px;">Hasil...</div>
+                </div>
+            </div>
+
+            <div id="p-math" class="hidden">
+                <div class="app-card">
+                    <span class="card-label">Geometri</span>
+                    <h2 style="margin-bottom: 15px;">📐 Hitung Luas</h2>
+                    <select id="g-opt" onchange="toggleGeo()">
+                        <option value="sq">Persegi</option>
+                        <option value="rect">Persegi Panjang</option>
+                        <option value="cir">Lingkaran</option>
+                    </select>
+                    <input type="number" id="g-v1" placeholder="Sisi / Panjang / Jari-jari" inputmode="decimal">
+                    <input type="number" id="g-v2" class="hidden" placeholder="Masukkan Lebar" inputmode="decimal">
+                    <button class="btn-primary" onclick="calcGeo()">Hitung Sekarang</button>
+                    <div class="res-display" id="res-g">0</div>
+                </div>
+
+                <div class="app-card">
+                    <span class="card-label">Logika Matematika</span>
+                    <h2 style="margin-bottom: 15px;">📐 Pythagoras</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="py-a" placeholder="Alas" inputmode="decimal">
+                        <input type="number" id="py-b" placeholder="Tinggi" inputmode="decimal">
+                    </div>
+                    <button class="btn-primary" onclick="calcPy()">Cari Sisi Miring</button>
+                    <div class="res-display" id="res-py">0</div>
+                </div>
+            </div>
+
+            <div id="p-extra" class="hidden">
+                <div class="app-card" style="text-align: center;">
+                    <span class="card-label">Kuis Bangun Ruang</span>
+                    <h2 id="q-text">Siap untuk kuis?</h2>
+                    <div id="q-options" style="margin-top: 20px;"></div>
+                    <div id="q-score" style="margin-top: 20px; font-weight: 800; color: var(--accent); text-shadow: 0 0 10px var(--accent-glow);">Skor: 0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-container">
+            <div class="nav-item active" id="n-sains" onclick="nav('sains')"><i>🌡️</i><label>SAINS</label></div>
+            <div class="nav-item" id="n-math" onclick="nav('math')"><i>📐</i><label>MATH</label></div>
+            <div class="nav-item" id="n-extra" onclick="nav('extra')"><i>🧠</i><label>EXTRA</label></div>
+        </div>
+    </div>
+
+    <script>
+        // Logika JavaScript tetap sama persis tanpa perubahan fitur
+        function startApp() {
+            const btn = document.getElementById('start-btn');
+            const sub = document.getElementById('intro-subtitle');
+            const loader = document.getElementById('loading-container');
+            const bar = document.getElementById('progress-bar');
+            const status = document.getElementById('load-status');
+
+            btn.style.display = 'none';
+            sub.style.display = 'none';
+            loader.style.display = 'block';
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 8) + 2;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        document.getElementById('intro').style.transform = 'translateY(-100%)';
+                    }, 400);
+                }
+                bar.style.width = progress + '%';
+                status.innerText = progress + '% Memuat...';
+            }, 60);
+        }
+
+        function toggleTheme() {
+            const b = document.body;
+            b.setAttribute('data-theme', b.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        }
+
+        function nav(page) {
+            ['sains', 'math', 'extra'].forEach(p => {
+                document.getElementById('p-' + p).classList.toggle('hidden', p !== page);
+                document.getElementById('n-' + p).classList.toggle('active', p === page);
+            });
+            if(page === 'extra') loadQuiz();
+        }
+
+        function toggleGeo() {
+            const opt = document.getElementById('g-opt').value;
+            document.getElementById('g-v2').classList.toggle('hidden', opt !== 'rect');
+        }
+
+        function calcSuhu() {
+            const v = parseFloat(document.getElementById('s-val').value);
+            const o = document.getElementById('s-opt').value;
+            if(isNaN(v)) return;
+            let r = (o === 'F' ? (v*9/5+32) : o === 'K' ? (v+273.15) : (v*4/5));
+            document.getElementById('res-s').innerText = r.toFixed(1);
+        }
+
+        function calcMean() {
+            const val = document.getElementById('m-val').value;
+            const v = val.split(',').map(Number).filter(n => !isNaN(n));
+            if(!v.length) return;
+            document.getElementById('res-m').innerText = (v.reduce((a,b)=>a+b)/v.length).toFixed(2);
+        }
+
+        function calcGeo() {
+            const o = document.getElementById('g-opt').value;
+            const v1 = parseFloat(document.getElementById('g-v1').value);
+            const v2 = parseFloat(document.getElementById('g-v2').value);
+            let r = 0;
+            if(o === 'sq') r = v1*v1;
+            else if(o === 'rect') r = v1*v2;
+            else if(o === 'cir') r = 3.14*v1*v1;
+            document.getElementById('res-g').innerText = isNaN(r) ? 0 : r.toFixed(1);
+        }
+
+        function calcPy() {
+            const a = parseFloat(document.getElementById('py-a').value);
+            const b = parseFloat(document.getElementById('py-b').value);
+            if(isNaN(a) || isNaN(b)) return;
+            document.getElementById('res-py').innerText = Math.sqrt(a*a + b*b).toFixed(1);
+        }
+
+        const quizData = [
+            { q: "Berapa banyak sisi pada kubus?", a: ["4 Sisi","6 Sisi","8 Sisi"], c: 1 },
+            { q: "Apa rumus luas lingkaran?", a: ["π x r²","2 x π x r","p x l"], c: 0 },
+            { q: "Bangun ruang yang menyerupai bola adalah?", a: ["Tabung","Bola","Kerucut"], c: 1 }
+        ];
+        let score = 0;
+        function loadQuiz() {
+            const d = quizData[Math.floor(Math.random()*quizData.length)];
+            document.getElementById('q-text').innerText = d.q;
+            const container = document.getElementById('q-options');
+            container.innerHTML = "";
+            d.a.forEach((ans, i) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-primary"; btn.style.marginBottom = "10px";
+                btn.innerText = ans;
+                btn.onclick = () => {
+                    if(i === d.c) { score += 10; alert("Benar!"); }
+                    else { alert("Salah!"); }
+                    document.getElementById('q-score').innerText = "Skor: " + score;
+                    loadQuiz();
+                };
+                container.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>
